@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#ffffff">
+    <title>Hydrate – Water Tracker</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="apple-touch-icon" href="icon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; }
+        .swiss-grid { display: grid; gap: 8px; }
+        .fade-in { animation: fadeIn 0.2s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .press-feedback:active { transform: scale(0.98); }
+        .modal-backdrop { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    </style>
+</head>
+<body class="bg-white text-black min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="border-b border-gray-200 px-4 py-3 flex justify-between items-center">
+        <h1 class="text-xl font-medium cursor-pointer" onclick="showView('main')">Hydrate</h1>
+        <button onclick="showView('stats')" class="text-sm text-blue-600">Stats</button>
+    </header>
+
+    <!-- Main View -->
+    <div id="mainView" class="flex-1 flex flex-col pb-20">
+        <!-- Quick Add Section -->
+        <div class="p-4 border-b border-gray-100">
+            <h2 class="text-xs uppercase tracking-wider text-gray-500 mb-3">Quick Add</h2>
+            <div class="grid grid-cols-3 gap-2 mb-3">
+                <button onclick="quickAdd('cup')" class="press-feedback bg-gray-50 border border-gray-200 rounded-lg py-8 flex flex-col items-center justify-center hover:bg-gray-100 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 mb-2" width="24" height="24" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 5H4v7a4 4 0 0 0 4 4h4a4 4 0 0 0 4-4v-1m0-6v6m0-6h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2M4 19h14"/></svg>
+                    <span class="text-sm font-medium">Cup</span>
+                    <span class="text-xs text-gray-500 mt-1">250ml</span>
+                </button>
+                <button onclick="quickAdd('glass')" class="press-feedback bg-gray-50 border border-gray-200 rounded-lg py-8 flex flex-col items-center justify-center hover:bg-gray-100 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 mb-2" width="24" height="24" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M8 21h8m-4-6v6m5-18l1 7c0 3.012-2.686 5-6 5s-6-1.988-6-5l1-7z"/><path d="M6 10a5 5 0 0 1 6 0a5 5 0 0 0 6 0"/></g></svg>
+                    <span class="text-sm font-medium">Glass</span>
+                    <span class="text-xs text-gray-500 mt-1">300ml</span>
+                </button>
+                <button onclick="quickAdd('bottle')" class="press-feedback bg-gray-50 border border-gray-200 rounded-lg py-8 flex flex-col items-center justify-center hover:bg-gray-100 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 mb-2" width="24" height="24" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10 5h4V3a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1z"/><path d="M14 3.5c0 1.626.507 3.212 1.45 4.537l.05.07a8.1 8.1 0 0 1 1.5 4.694V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-6.2c0-1.682.524-3.322 1.5-4.693l.05-.07A7.82 7.82 0 0 0 10 3.5"/><path d="M7 14.803A2.4 2.4 0 0 0 8 14a2.4 2.4 0 0 1 2-1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2-1a2.4 2.4 0 0 1 1-.805"/></g></svg>
+                    <span class="text-sm font-medium">Bottle</span>
+                    <span class="text-xs text-gray-500 mt-1">500ml</span>
+                </button>
+            </div>
+            <div class="flex gap-2">
+                <input type="number" id="customAmount" placeholder="Custom amount (ml)" class="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-600">
+                <button onclick="addCustom()" class="press-feedback px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">Add</button>
+            </div>
+        </div>
+
+        <!-- Today's Log -->
+        <div class="flex-1 overflow-y-auto p-4">
+            <h2 class="text-xs uppercase tracking-wider text-gray-500 mb-3">Today's Log</h2>
+            <div id="todayLog" class="space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- Stats View -->
+    <div id="statsView" class="flex-1 flex flex-col hidden">
+        <!-- Stats Header -->
+        <header class="border-b border-gray-200 px-4 py-3 flex justify-between items-center">
+            <h1 class="text-xl font-medium">Statistics</h1>
+            <button onclick="showView('main')" class="text-sm text-blue-600">Back</button>
+        </header>
+        
+        <div class="flex-1 overflow-y-auto p-4">
+            <div class="grid gap-4 mb-6">
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <p class="text-xs uppercase tracking-wider text-gray-500 mb-1">Daily Average</p>
+                    <p id="dailyAverage" class="text-2xl font-medium">0ml</p>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <p class="text-xs uppercase tracking-wider text-gray-500 mb-1">Current Streak</p>
+                    <p id="currentStreak" class="text-2xl font-medium">0 days</p>
+                </div>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-lg p-4">
+                <h3 class="text-xs uppercase tracking-wider text-gray-500 mb-4">Last 7 Days</h3>
+                <div style="position: relative; height: 200px;">
+                    <canvas id="chartCanvas"></canvas>
+                </div>
+            </div>
+
+            <div id="dailyBreakdown" class="mt-6 space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- Fixed Bottom Bar -->
+    <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4">
+        <div class="flex justify-between items-center">
+            <span class="text-sm text-gray-500">Today's Total</span>
+            <span id="todayTotal" class="text-2xl font-medium">0ml</span>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="fixed inset-0 bg-black bg-opacity-50 modal-backdrop hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-6 mx-4 w-full max-w-sm">
+            <h3 class="text-lg font-medium mb-4">Edit Entry</h3>
+            <input type="hidden" id="editId">
+            <div class="space-y-3">
+                <div>
+                    <label class="text-xs uppercase tracking-wider text-gray-500 mb-1 block">Amount (ml)</label>
+                    <input type="number" id="editAmount" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-blue-600">
+                </div>
+                <div>
+                    <label class="text-xs uppercase tracking-wider text-gray-500 mb-1 block">Time</label>
+                    <input type="time" id="editTime" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-blue-600">
+                </div>
+                <div>
+                    <label class="text-xs uppercase tracking-wider text-gray-500 mb-1 block">Date</label>
+                    <input type="date" id="editDate" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-blue-600">
+                </div>
+            </div>
+            <div class="flex gap-2 mt-6">
+                <button onclick="closeEditModal()" class="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium">Cancel</button>
+                <button onclick="saveEdit()" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data management
+        let data = {
+            entries: [],
+            presets: {
+                cup: 250,
+                bottle: 500,
+                glass: 300
+            }
+        };
+
+        // Initialize app
+        function init() {
+            loadData();
+            renderTodayLog();
+            updateTodayTotal();
+            setupServiceWorker();
+        }
+
+        // Load data from localStorage
+        function loadData() {
+            const stored = localStorage.getItem('waterIntake_v1');
+            if (stored) {
+                data = JSON.parse(stored);
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('waterIntake_v1', JSON.stringify(data));
+            // Backup
+            localStorage.setItem('waterIntake_backup', JSON.stringify(data));
+        }
+
+        // Generate unique ID
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        // Quick add preset amount
+        function quickAdd(type) {
+            const amount = data.presets[type];
+            addEntry(amount, type);
+            // Haptic feedback for mobile
+            if (navigator.vibrate) navigator.vibrate(10);
+        }
+
+        // Add custom amount
+        function addCustom() {
+            const input = document.getElementById('customAmount');
+            const amount = parseInt(input.value);
+            if (amount > 0) {
+                addEntry(amount, 'custom');
+                input.value = '';
+                if (navigator.vibrate) navigator.vibrate(10);
+            }
+        }
+
+        // Add entry to log
+        function addEntry(amount, type) {
+            const entry = {
+                id: generateId(),
+                timestamp: new Date().toISOString(),
+                amount: amount,
+                type: type
+            };
+            data.entries.unshift(entry);
+            saveData();
+            renderTodayLog();
+            updateTodayTotal();
+        }
+
+        // Get today's entries
+        function getTodayEntries() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            return data.entries.filter(entry => {
+                const entryDate = new Date(entry.timestamp);
+                return entryDate >= today && entryDate < tomorrow;
+            });
+        }
+
+        // Render today's log
+        function renderTodayLog() {
+            const container = document.getElementById('todayLog');
+            const entries = getTodayEntries();
+            
+            if (entries.length === 0) {
+                container.innerHTML = '<p class="text-gray-400 text-sm">No entries yet today</p>';
+                return;
+            }
+
+            container.innerHTML = entries.map(entry => {
+                const date = new Date(entry.timestamp);
+                const time = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                const typeLabel = entry.type === 'custom' ? 'Custom' : entry.type.charAt(0).toUpperCase() + entry.type.slice(1);
+                
+                return `
+                    <div class="flex items-center justify-between bg-gray-50 rounded-lg p-3 fade-in">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2">
+                                <span class="font-medium">${entry.amount}ml</span>
+                                <span class="text-xs text-gray-500">${typeLabel}</span>
+                            </div>
+                            <span class="text-xs text-gray-400">${time}</span>
+                        </div>
+                        <button onclick="showEntryMenu('${entry.id}')" class="p-1">
+                            <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"/>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Update today's total
+        function updateTodayTotal() {
+            const entries = getTodayEntries();
+            const total = entries.reduce((sum, entry) => sum + entry.amount, 0);
+            document.getElementById('todayTotal').textContent = `${total}ml`;
+        }
+
+        // Show entry menu
+        function showEntryMenu(id) {
+            const entry = data.entries.find(e => e.id === id);
+            if (!entry) return;
+
+            const actions = confirm('Edit this entry? (Cancel to delete)');
+            if (actions === true) {
+                showEditModal(id);
+            } else if (actions === false) {
+                deleteEntry(id);
+            }
+        }
+
+        // Show edit modal
+        function showEditModal(id) {
+            const entry = data.entries.find(e => e.id === id);
+            if (!entry) return;
+
+            const date = new Date(entry.timestamp);
+            document.getElementById('editId').value = id;
+            document.getElementById('editAmount').value = entry.amount;
+            document.getElementById('editTime').value = date.toTimeString().slice(0, 5);
+            document.getElementById('editDate').value = date.toISOString().split('T')[0];
+            
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        // Close edit modal
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        // Save edit
+        function saveEdit() {
+            const id = document.getElementById('editId').value;
+            const amount = parseInt(document.getElementById('editAmount').value);
+            const time = document.getElementById('editTime').value;
+            const date = document.getElementById('editDate').value;
+            
+            const entry = data.entries.find(e => e.id === id);
+            if (entry && amount > 0) {
+                entry.amount = amount;
+                entry.timestamp = new Date(`${date}T${time}`).toISOString();
+                saveData();
+                renderTodayLog();
+                updateTodayTotal();
+            }
+            closeEditModal();
+        }
+
+        // Delete entry
+        function deleteEntry(id) {
+            data.entries = data.entries.filter(e => e.id !== id);
+            saveData();
+            renderTodayLog();
+            updateTodayTotal();
+        }
+
+        // Show view
+        function showView(view) {
+            if (view === 'stats') {
+                document.getElementById('mainView').classList.add('hidden');
+                document.getElementById('statsView').classList.remove('hidden');
+                renderStats();
+            } else {
+                document.getElementById('statsView').classList.add('hidden');
+                document.getElementById('mainView').classList.remove('hidden');
+            }
+        }
+
+        // Render statistics
+        function renderStats() {
+            calculateDailyAverage();
+            calculateStreak();
+            renderChart();
+            renderDailyBreakdown();
+        }
+
+        // Calculate daily average
+        function calculateDailyAverage() {
+            const dailyTotals = {};
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            data.entries.forEach(entry => {
+                const date = new Date(entry.timestamp);
+                if (date < today) { // Only count past days
+                    const dateKey = date.toISOString().split('T')[0];
+                    dailyTotals[dateKey] = (dailyTotals[dateKey] || 0) + entry.amount;
+                }
+            });
+
+            const totals = Object.values(dailyTotals);
+            const average = totals.length > 0 ? Math.round(totals.reduce((a, b) => a + b, 0) / totals.length) : 0;
+            document.getElementById('dailyAverage').textContent = `${average}ml`;
+        }
+
+        // Calculate streak
+        function calculateStreak() {
+            const dailyTotals = {};
+            data.entries.forEach(entry => {
+                const dateKey = new Date(entry.timestamp).toISOString().split('T')[0];
+                dailyTotals[dateKey] = (dailyTotals[dateKey] || 0) + entry.amount;
+            });
+
+            let streak = 0;
+            let currentDate = new Date();
+            currentDate.setHours(0, 0, 0, 0);
+
+            // Check if today has entries
+            const todayKey = currentDate.toISOString().split('T')[0];
+            if (dailyTotals[todayKey] > 0) {
+                streak = 1;
+                currentDate.setDate(currentDate.getDate() - 1);
+            }
+
+            // Count consecutive days
+            while (true) {
+                const dateKey = currentDate.toISOString().split('T')[0];
+                if (dailyTotals[dateKey] > 0) {
+                    streak++;
+                    currentDate.setDate(currentDate.getDate() - 1);
+                } else {
+                    break;
+                }
+            }
+
+            document.getElementById('currentStreak').textContent = `${streak} day${streak !== 1 ? 's' : ''}`;
+        }
+
+        // Render chart
+        function renderChart() {
+            const canvas = document.getElementById('chartCanvas');
+            const ctx = canvas.getContext('2d');
+            const last7Days = [];
+            const labels = [];
+            const values = [];
+
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                date.setHours(0, 0, 0, 0);
+                const dateKey = date.toISOString().split('T')[0];
+                
+                const dayEntries = data.entries.filter(entry => {
+                    const entryDate = new Date(entry.timestamp);
+                    return entryDate.toISOString().split('T')[0] === dateKey;
+                });
+                
+                const total = dayEntries.reduce((sum, entry) => sum + entry.amount, 0);
+                labels.push(date.toLocaleDateString('en', { weekday: 'short' }));
+                values.push(total);
+            }
+
+            // Destroy existing chart if it exists
+            if (window.waterChart) {
+                window.waterChart.destroy();
+                window.waterChart = null;
+            }
+
+            // Reset canvas size
+            canvas.style.width = '100%';
+            canvas.style.height = '100%';
+
+            window.waterChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: '#0066FF',
+                        borderRadius: 4,
+                        barThickness: 32
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y + 'ml';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { display: false },
+                            ticks: {
+                                callback: function(value) {
+                                    return value + 'ml';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render daily breakdown
+        function renderDailyBreakdown() {
+            const container = document.getElementById('dailyBreakdown');
+            const dailyTotals = {};
+            
+            data.entries.forEach(entry => {
+                const dateKey = new Date(entry.timestamp).toISOString().split('T')[0];
+                if (!dailyTotals[dateKey]) {
+                    dailyTotals[dateKey] = { total: 0, count: 0 };
+                }
+                dailyTotals[dateKey].total += entry.amount;
+                dailyTotals[dateKey].count++;
+            });
+
+            const sortedDays = Object.keys(dailyTotals).sort().reverse().slice(0, 7);
+            
+            container.innerHTML = `
+                <h3 class="text-xs uppercase tracking-wider text-gray-500 mb-2">Recent Days</h3>
+                ${sortedDays.map(dateKey => {
+                    const date = new Date(dateKey + 'T12:00:00');
+                    const data = dailyTotals[dateKey];
+                    return `
+                        <div class="flex justify-between items-center bg-gray-50 rounded-lg p-3">
+                            <div>
+                                <div class="font-medium">${date.toLocaleDateString('en', { month: 'short', day: 'numeric' })}</div>
+                                <div class="text-xs text-gray-500">${data.count} entries</div>
+                            </div>
+                            <div class="text-lg font-medium">${data.total}ml</div>
+                        </div>
+                    `;
+                }).join('')}
+            `;
+        }
+
+        // Setup service worker for PWA
+        function setupServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js').catch(err => {
+                    console.log('Service worker registration failed');
+                });
+            }
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
