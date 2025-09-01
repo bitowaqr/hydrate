@@ -35,15 +35,16 @@
         <div class="p-4 border-b border-gray-100">
             <h2 class="text-xs uppercase tracking-wider text-gray-500 mb-3">Quick Add</h2>
             <div class="grid grid-cols-3 gap-2 mb-3">
-                <button onclick="quickAdd('cup')" class="press-feedback bg-gray-50 border border-gray-200 rounded-lg py-8 flex flex-col items-center justify-center hover:bg-gray-100 transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 mb-2" width="24" height="24" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 5H4v7a4 4 0 0 0 4 4h4a4 4 0 0 0 4-4v-1m0-6v6m0-6h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2M4 19h14"/></svg>
-                    <span class="text-sm font-medium">Cup</span>
-                    <span class="text-xs text-gray-500 mt-1">250ml</span>
-                </button>
+                
                 <button onclick="quickAdd('glass')" class="press-feedback bg-gray-50 border border-gray-200 rounded-lg py-8 flex flex-col items-center justify-center hover:bg-gray-100 transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 mb-2" width="24" height="24" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M8 21h8m-4-6v6m5-18l1 7c0 3.012-2.686 5-6 5s-6-1.988-6-5l1-7z"/><path d="M6 10a5 5 0 0 1 6 0a5 5 0 0 0 6 0"/></g></svg>
                     <span class="text-sm font-medium">Glass</span>
                     <span class="text-xs text-gray-500 mt-1">300ml</span>
+                </button>
+                <button onclick="quickAdd('cup')" class="press-feedback bg-gray-50 border border-gray-200 rounded-lg py-8 flex flex-col items-center justify-center hover:bg-gray-100 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 mb-2" width="24" height="24" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 5H4v7a4 4 0 0 0 4 4h4a4 4 0 0 0 4-4v-1m0-6v6m0-6h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2M4 19h14"/></svg>
+                    <span class="text-sm font-medium">Cup</span>
+                    <span class="text-xs text-gray-500 mt-1">420ml</span>
                 </button>
                 <button onclick="quickAdd('bottle')" class="press-feedback bg-gray-50 border border-gray-200 rounded-lg py-8 flex flex-col items-center justify-center hover:bg-gray-100 transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 mb-2" width="24" height="24" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M10 5h4V3a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1z"/><path d="M14 3.5c0 1.626.507 3.212 1.45 4.537l.05.07a8.1 8.1 0 0 1 1.5 4.694V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-6.2c0-1.682.524-3.322 1.5-4.693l.05-.07A7.82 7.82 0 0 0 10 3.5"/><path d="M7 14.803A2.4 2.4 0 0 0 8 14a2.4 2.4 0 0 1 2-1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2-1a2.4 2.4 0 0 1 1-.805"/></g></svg>
@@ -134,9 +135,9 @@
         let data = {
             entries: [],
             presets: {
-                cup: 300,
+                glass: 300,
+                cup: 420,
                 bottle: 500,
-                glass: 420
             }
         };
 
