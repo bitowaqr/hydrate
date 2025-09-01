@@ -1,10 +1,14 @@
-const CACHE_NAME = 'hydrate-v2';
+const CACHE_NAME = 'hydrate-v3';
+
+// Get the base path dynamically
+const basePath = self.location.pathname.replace(/\/sw\.js$/, '');
+
 const urlsToCache = [
-  '/hydrate/',
-  '/hydrate/index.html',
-  '/hydrate/manifest.json',
-  '/hydrate/icon.png',
-  '/hydrate/favicon.ico',
+  `${basePath}/`,
+  `${basePath}/index.html`,
+  `${basePath}/manifest.json`,
+  `${basePath}/icon.png`,
+  `${basePath}/favicon.ico`,
   'https://cdn.tailwindcss.com',
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js'
 ];

@@ -498,7 +498,7 @@
         // Setup service worker for PWA
         function setupServiceWorker() {
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('/hydrate/sw.js').catch(err => {
+                navigator.serviceWorker.register('./sw.js').catch(err => {
                     console.log('Service worker registration failed');
                 });
             }
