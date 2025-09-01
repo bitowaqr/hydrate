@@ -2,7 +2,7 @@
   "name": "Hydrate – Water Tracker",
   "short_name": "Hydrate",
   "description": "Simple water intake tracker with offline support",
-  "start_url": "/",
+  "start_url": "/hydrate/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",

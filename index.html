@@ -134,9 +134,9 @@
         let data = {
             entries: [],
             presets: {
-                cup: 250,
+                cup: 300,
                 bottle: 500,
-                glass: 300
+                glass: 420
             }
         };
 
@@ -498,7 +498,7 @@
         // Setup service worker for PWA
         function setupServiceWorker() {
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('sw.js').catch(err => {
+                navigator.serviceWorker.register('/hydrate/sw.js').catch(err => {
                     console.log('Service worker registration failed');
                 });
             }

@@ -1,10 +1,10 @@
-const CACHE_NAME = 'hydrate-v1';
+const CACHE_NAME = 'hydrate-v2';
 const urlsToCache = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icon.png',
-  '/favicon.ico',
+  '/hydrate/',
+  '/hydrate/index.html',
+  '/hydrate/manifest.json',
+  '/hydrate/icon.png',
+  '/hydrate/favicon.ico',
   'https://cdn.tailwindcss.com',
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js'
 ];
